@@ -175,6 +175,18 @@ test('a streamed Claude tool call changes the page', async ({ page }) => {
       .join('');
   await page.route('https://api.anthropic.com/v1/messages', async (route) => {
     const request = route.request();
+    // WebKit hands the CORS preflight to the route too; answer it like the API.
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'POST',
+          'access-control-allow-headers': '*',
+        },
+      });
+      return;
+    }
     requests.push({ headers: request.headers(), body: request.postDataJSON() });
     const first = requests.length === 1;
     const events = first
