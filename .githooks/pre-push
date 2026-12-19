@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Local guardrail (agentic-uplift Layer 1): type-check, lint and unit-test
+# before pushing. CI remains the real boundary.
+# Turn on with: git config core.hooksPath .githooks
+echo "[agentic-uplift] Running pre-push verification gate..."
+npm run typecheck
+npm run lint
+npm test

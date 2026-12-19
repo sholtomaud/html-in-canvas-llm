@@ -1,10 +1,10 @@
 {
-  "name": "Boba App",
-  "short_name": "Boba",
+  "name": "HTML-in-Canvas LLM",
+  "short_name": "Surface",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#0b1020",
   "theme_color": "#0f172a",
   "icons": [
     {

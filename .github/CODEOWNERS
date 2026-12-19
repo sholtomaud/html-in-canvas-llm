@@ -1,0 +1,14 @@
+# Default owner for everything.
+*       @sholtomaud
+
+# Workflows and security settings.
+/.github/  @sholtomaud
+
+# Verification harness and proof lock (agentic-uplift): changes need a
+# maintainer's sign-off.
+/proof-lock.json         @sholtomaud
+/PROOF_CHANGELOG.md      @sholtomaud
+/uplift.config.json      @sholtomaud
+/.githooks/              @sholtomaud
+/.github/CODEOWNERS      @sholtomaud
+/.github/workflows/      @sholtomaud

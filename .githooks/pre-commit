@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Local guardrail (agentic-uplift Layer 1): stop commits that break the unit
+# tests. Turn on with: git config core.hooksPath .githooks
+echo "[agentic-uplift] Running pre-commit verification gate..."
+npm test

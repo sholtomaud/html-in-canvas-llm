@@ -1,0 +1,144 @@
+<aside class="dock" aria-label="Chat">
+  <header class="dock-header">
+    <span class="dock-title">Surface chat</span>
+    <span class="dock-actions">
+      <button
+        type="button"
+        data-action="settings"
+        aria-expanded="false"
+        title="Settings"
+      >
+        Settings
+      </button>
+      <button
+        type="button"
+        data-action="tools"
+        aria-expanded="false"
+        title="Tools the model can call"
+      >
+        Tools
+      </button>
+      <button
+        type="button"
+        data-action="new"
+        title="Start a new conversation and clear the surface"
+      >
+        New
+      </button>
+      <button
+        type="button"
+        data-action="hide"
+        title="Hide the chat"
+        aria-label="Hide the chat"
+      >
+        &#x2192;
+      </button>
+    </span>
+  </header>
+
+  <form class="dock-settings" hidden>
+    <label
+      >Provider
+      <select name="provider"></select>
+    </label>
+    <p class="hint" data-field="note"></p>
+    <label
+      >Model
+      <input
+        name="model"
+        list="model-options"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <datalist id="model-options"></datalist>
+    </label>
+    <label data-field="key"
+      >API key
+      <input
+        name="apiKey"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    <label
+      >Base URL <span class="hint">(optional)</span>
+      <input name="baseUrl" type="url" autocomplete="off" spellcheck="false" />
+    </label>
+    <label
+      >Reasoning effort
+      <select name="effort">
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+        <option value="xhigh">xhigh</option>
+        <option value="max">max</option>
+      </select>
+    </label>
+    <label class="check"
+      ><input name="rememberKeys" type="checkbox" /> Remember API keys in this
+      browser</label
+    >
+    <label
+      >Extra instructions
+      <textarea
+        name="instructions"
+        rows="3"
+        placeholder="e.g. Prefer light themes. Explain like I'm new to the topic."
+      ></textarea>
+    </label>
+    <p class="hint">
+      Keys go straight from this page to the provider you choose. Render mode:
+      <strong data-field="mode"></strong>
+    </p>
+  </form>
+
+  <div class="dock-tools" hidden>
+    <p class="hint">
+      The model, <code>window.surface.call(name, input)</code> and WebMCP agents
+      can call these.
+    </p>
+    <ul></ul>
+  </div>
+
+  <ol class="dock-messages" aria-live="polite"></ol>
+
+  <div class="dock-suggestions">
+    <button type="button" data-prompt="Show me what this interface can do.">
+      Show me what this can do
+    </button>
+    <button
+      type="button"
+      data-prompt="Explain how a TCP connection is set up and torn down, using a diagram and a timeline."
+    >
+      Explain TCP with a diagram
+    </button>
+    <button
+      type="button"
+      data-prompt="Build a live dashboard for a simulated fleet of 4 servers: CPU, memory and request rate, with an alerts panel."
+    >
+      Simulated live dashboard
+    </button>
+    <button
+      type="button"
+      data-prompt="Compare the planets of the solar system in a way that makes their sizes and distances intuitive."
+    >
+      Compare the planets
+    </button>
+  </div>
+
+  <form class="dock-composer">
+    <textarea
+      name="message"
+      rows="2"
+      placeholder="Ask anything; the answer appears on the page"
+      aria-label="Message"
+    ></textarea>
+    <div class="composer-row">
+      <span class="dock-status" data-field="status"></span>
+      <button type="button" data-action="stop" hidden>Stop</button>
+      <button type="submit">Send</button>
+    </div>
+  </form>
+</aside>
+<button type="button" class="dock-tab" data-action="show" hidden>Chat</button>

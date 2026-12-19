@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 // Covers MIME-type and module-load failures, CSP violations and uncaught
-// errors, on the home page and on a nested deep link.
-for (const path of ['/', '/user/Ada']) {
+// errors, on the surface (in both render modes) and on an unknown deep link.
+for (const path of ['/', '/?render=dom', '/no/such/page']) {
   test(`no console or page errors on ${path}`, async ({ page }) => {
     const errors = [];
     page.on('console', (msg) => {

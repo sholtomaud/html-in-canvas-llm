@@ -1,0 +1,28 @@
+# Fails a pull request that edits locked tests or the verification harness
+# without a maintainer's label, by checking it against main's proof-lock.json.
+# See https://github.com/sholtomaud/agentic-uplift
+name: Proof Tamper Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  proof-gate:
+    name: Proof Tamper Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: sholtomaud/agentic-uplift/actions/proof-gate@b6e3331f7765c3322263be744707af3447b9b7f2 # main, 2026-12-15 (#37)
+        with:
+          base-ref: origin/${{ github.base_ref }}
+          allow-test-change: ${{ contains(github.event.pull_request.labels.*.name, 'allow-test-change') }}
+          allow-harness-change: ${{ contains(github.event.pull_request.labels.*.name, 'allow-harness-change') }}
