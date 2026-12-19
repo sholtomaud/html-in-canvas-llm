@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 2,
+  "algorithm": "sha384",
+  "rootDigest": "1ffce307cb87274201ff8c2a2a8192c8bcf00806dc69ed13f79bc5a1a619f74843bd67cc510987d0e82442484218b015",
+  "metricFloors": {
+    "minUnitTests": 0,
+    "minPropertyTests": 0,
+    "minArchRules": 9,
+    "maxSkippedTests": 0
+  },
+  "files": [
+    {
+      "path": ".githooks/pre-commit",
+      "zone": "harness",
+      "digest": "a254ed4a3a3208988d1762de7202eb868b0729866179bbed9894d21296659040a1deb15d622c05ba2386bfef9660a716"
+    },
+    {
+      "path": ".githooks/pre-push",
+      "zone": "harness",
+      "digest": "2ac4aa4ebf923f0499aba06268eff4bd1b0a9e25ebe1a90d1867060c2bad016259cdc7774aea9b0f8b3360be704074fd"
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "zone": "harness",
+      "digest": "a9935804ab9640e32a149501391598a8d7e8acdeee44bac7591927e1c88b82ea9f23de485e1f689897be7ef9dd8c63ea"
+    },
+    {
+      "path": "e2e/base-component.spec.js",
+      "zone": "tests",
+      "digest": "3a06c95beff9c643dc7b565a00b28ccfcaf156fa0adbccef03f007f70646fbd0b5d03a291df2a48229b367f447005ab5"
+    },
+    {
+      "path": "e2e/script-load.spec.js",
+      "zone": "tests",
+      "digest": "6462045411edf7a0499b3e2be109fe1b9eec8484a8274a3eb5e8532400a3c9f058ab3277d62b81c8fc360868d7c9ec47"
+    },
+    {
+      "path": "e2e/subpath.spec.js",
+      "zone": "tests",
+      "digest": "46f070d1b888f22a743343a70e57e6edeb2c58e14d08dffda86e22795e5652dfca5468483723b87321eb4528f3c2c80c"
+    },
+    {
+      "path": "e2e/surface.spec.js",
+      "zone": "tests",
+      "digest": "40e16ca80b0328b07842f6130ebd02348fbc759d28c2acc84e7f531ca196fb55fee0cfe403b23e7ad486503988e32b14"
+    },
+    {
+      "path": "package.json#scripts",
+      "zone": "harness",
+      "digest": "f7e4daa637052b60acdf8e6392707d44a2ff51ef9d6b32ae4bd9c99d67730c9c363e4521fc9f93bc281d27361030fd09"
+    },
+    {
+      "path": "playwright.config.js",
+      "zone": "harness",
+      "digest": "bc5fb3c2be4baa7c4d77f5462413c4e621db08e0202b9c4dc8d822bc1704381c359970c91be70aec8d2460d8552329e6"
+    },
+    {
+      "path": "scripts/boba.test.ts",
+      "zone": "tests",
+      "digest": "206930b63afd0abe525474b5261b1ac290564391ea34359e05cedf87f662925c1c9a688f7e5d76f3540c20546947b66c"
+    },
+    {
+      "path": "src/core/router/router.test.ts",
+      "zone": "tests",
+      "digest": "74e239da63ce61e2354a3d3ebac1ec0d51339a150b192850d62f288c61e1131d8147783fcd36deb86fffaddf661b5519"
+    },
+    {
+      "path": "src/core/store.test.ts",
+      "zone": "tests",
+      "digest": "496b833a0e028898a55dc747c34212f7cdf8e41dff68adaf8672364129e1e2ee911ec52daed75261983a637f26f35a33"
+    },
+    {
+      "path": "src/services/agent/agent.test.ts",
+      "zone": "tests",
+      "digest": "08f4352052c18115a5ffdebd2ad3fc0e1acede17037a983ecd40bd15b236203635528e4db95b9207ee512a7dc43ac363"
+    },
+    {
+      "path": "src/services/llm/client.test.ts",
+      "zone": "tests",
+      "digest": "54c640bee195cde20c63825f680bf8fb9c2bcd2b7bde43e3f1e3df741c971e0af9c460ef5d7478d8be21f157fef96e4a"
+    },
+    {
+      "path": "src/services/llm/providers/anthropic.test.ts",
+      "zone": "tests",
+      "digest": "cd9739ed70b5cc363a503aeddb437945b04dcc5a7506b2e3e16d86a4e7d74444be45028db6977e8405e3e171b1dd3c94"
+    },
+    {
+      "path": "src/services/llm/providers/demo.test.ts",
+      "zone": "tests",
+      "digest": "4d5d0689cd20e30d3486e720756e561e65a35e9577438b0ad0c91e9681071754aa3784c8745e5855fcbba9cb374af25a"
+    },
+    {
+      "path": "src/services/llm/providers/gemini.test.ts",
+      "zone": "tests",
+      "digest": "fd22d4ee6944c7de8ea3aadd79f5c75389595c72a20e6d2a1ad80aa23204e663b43d958ce58320f1e30c59db8ecc6b40"
+    },
+    {
+      "path": "src/services/llm/providers/openai.test.ts",
+      "zone": "tests",
+      "digest": "970de9558a39a215007d392865f8cce86029d0115dae3445583d7502cfb316654f3b4c430bdcf8e5b4c5e0b67b48ccbc"
+    },
+    {
+      "path": "src/services/llm/sse.test.ts",
+      "zone": "tests",
+      "digest": "2e236b35e408ca28270841a2ffc2752900c44782b9553fc4a3e09f1e522e4d365aa2aba07eb4e0fe6974e0ff354a1a10"
+    },
+    {
+      "path": "src/services/settings.test.ts",
+      "zone": "tests",
+      "digest": "c974a24017f80a15dd70bcdc5cca3e6c50fc8798622197be6f4d0ab52facdae39fa10def82f1239b4dd85cac17a09ed3"
+    },
+    {
+      "path": "src/services/surface/chart.test.ts",
+      "zone": "tests",
+      "digest": "a947934c0e881b156f88382d8d88a81d3a2e72bc69b5aa416683bbdd6d3d4f0bd106ed43d8c1a2afa80163983ad0abad"
+    },
+    {
+      "path": "src/services/surface/diagram.test.ts",
+      "zone": "tests",
+      "digest": "3530edad0f3fd4699673917426c24402a8f7638a0eccd882764e858c06f0e0fec79fbfaa6e41ab24cade0ff6053cbba1"
+    },
+    {
+      "path": "src/services/surface/layout.test.ts",
+      "zone": "tests",
+      "digest": "9692f5e3f44cac786ea78f14eae919b836c2a5d5663d569c9cb4f7604205bc8df03cbb6b8c18b08507d6134865469c50"
+    },
+    {
+      "path": "src/services/surface/markdown.test.ts",
+      "zone": "tests",
+      "digest": "49ec3c84d0d584344ffc585517867612c2876e717c9a0d8faa1d20622b1eae374afdd0df9ef33e69721b405fa642c1c4"
+    },
+    {
+      "path": "src/services/surface/scene.test.ts",
+      "zone": "tests",
+      "digest": "a2dba4b12a181362f13bf4807cef4fbf3bb3d1806165a33879355ceb1897951c32fef03713511419b23c74928af9066f"
+    },
+    {
+      "path": "src/services/surface/streams.test.ts",
+      "zone": "tests",
+      "digest": "bfc7483f1c806bb84ad4ea4de57cbe2b4c125b7f926ee6463aca8820d7c6ffa765a05636f37937e1c59411956c602a75"
+    },
+    {
+      "path": "src/services/surface/surface-tools.test.ts",
+      "zone": "tests",
+      "digest": "f5d05df3e3fb0aaec2fc7155ea10c4cb48acc12890eb8e3d1219ab1aa0d439e45bc88761f5b5f1d35df816ec2fbbfda0"
+    },
+    {
+      "path": "src/services/tools/registry.test.ts",
+      "zone": "tests",
+      "digest": "6982e93fb08a5022fcdaa5e16c8c130576f8e1359ce6a44e370e3196b7e50b8a1088e9e2ca175bafbe47b56b5eacad2e"
+    },
+    {
+      "path": "src/services/tools/schema.test.ts",
+      "zone": "tests",
+      "digest": "f6193b65bcadd3073a00cedde846202c5f2fc542497e2fbcb75ba8af6149717eed04d8351c979c5f21fd6593aa4efb31"
+    },
+    {
+      "path": "tsconfig.json",
+      "zone": "harness",
+      "digest": "d721b95a2841209cc51b2bae806e5bab25a98a1b45ee70c6b0d43959040bcabb7b30026bde82e6800004f78fc249b841"
+    },
+    {
+      "path": "uplift.config.json",
+      "zone": "harness",
+      "digest": "3427b32c6583996c90ccfa68e0ecffebc61a9ab455f177b792ba26fe941b3af777d27b4cb231056d20a98dc89a0c510c"
+    }
+  ]
+}
