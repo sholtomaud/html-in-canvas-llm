@@ -19,15 +19,15 @@
     "e2e": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4.3.2",
-    "@types/node": "^26.1.1",
-    "oxlint": "^1.94.0",
-    "postcss": "^8.5.25",
-    "prettier": "^3.9.10",
+    "@types/node": "^26.6.12",
+    "oxlint": "^1.97.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.2",
     "typescript": "^7.0.2",
-    "vite": "^8.1.6"
+    "vite": "^8.4.2"
   },
   "license": "MIT",
   "description": "An experimental interface where an LLM presents information by composing a full-viewport HTML-in-Canvas surface through tool calls.",
