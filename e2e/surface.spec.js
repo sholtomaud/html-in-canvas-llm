@@ -285,6 +285,10 @@ test('a streamed Claude tool call changes the page', async ({ page }) => {
   await page.getByLabel('Message').fill('What is the answer?');
   await page.getByRole('button', { name: 'Send' }).click();
 
+  // Checked first so a failure shows what the chat said (e.g. an error).
+  await expect(page.locator('.msg-assistant')).toContainText(
+    'The answer is on the page.'
+  );
   await expect(page.locator('section[data-panel-id="answer"] h1')).toHaveText(
     'Forty-two'
   );

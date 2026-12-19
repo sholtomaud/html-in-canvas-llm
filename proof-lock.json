@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "algorithm": "sha384",
-  "rootDigest": "22f6e14e88795f10c2014f0a6b7ef91f646619ee019af6ed4e96900499ef541067c32b03c965c197c0ce0a079aba9313",
+  "rootDigest": "396f965a6ed1ff7060ea46ec03dc07e08ff659807b9a6a69f29fc7cbdd7217ada670b913390f8bd447a8fca7ef789999",
   "metricFloors": {
     "minUnitTests": 0,
     "minPropertyTests": 0,
@@ -42,7 +42,7 @@
     {
       "path": "e2e/surface.spec.js",
       "zone": "tests",
-      "digest": "280dae9c35043806d26b8e55b663347eb775904112354086924d688e7a180351f4ca70b26f5963cd5cc10c6d309e4df4"
+      "digest": "908fd924c082abef856e9dc1b54b0314093e8de80207c44224155fbf72bf207633f1db565abc8939af6a6b80da4af04b"
     },
     {
       "path": "package.json#scripts",
