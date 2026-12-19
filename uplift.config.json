@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "projectName": "html-in-canvas-llm",
+  "proofLock": {
+    "harnessPaths": [
+      ".github/CODEOWNERS",
+      ".githooks/pre-commit",
+      ".githooks/pre-push",
+      "package.json#scripts",
+      "tsconfig.json",
+      "playwright.config.js",
+      "uplift.config.json"
+    ],
+    "testRoots": ["src", "scripts", "e2e"],
+    "testFilePatterns": [".test.ts", ".spec.js"]
+  },
+  "limits": {
+    "securityDays": 7,
+    "bugDays": 30,
+    "featureDays": 180
+  },
+  "gate": {
+    "maxOpenAgentPrs": 2,
+    "requireProofSeal": true
+  }
+}

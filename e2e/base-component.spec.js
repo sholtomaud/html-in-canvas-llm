@@ -8,20 +8,19 @@ test('moving a component keeps its markup and does not run init() again', async 
   page,
 }) => {
   await page.goto('/');
-  const nav = page.locator('app-nav');
-  await expect(nav).toBeVisible();
+  await expect(page.locator('chat-dock')).toBeVisible();
 
   const result = await page.evaluate(() => {
-    const el = document.querySelector('app-nav');
+    const el = document.querySelector('chat-dock');
     const before = el.querySelectorAll('*').length;
-    const first = el.querySelector('[data-nav]');
+    const first = el.querySelector('[data-action="settings"]');
     first.dataset.marker = 'kept';
     const holder = document.createElement('div');
     document.body.append(holder);
     holder.append(el); // disconnects, then reconnects
     return {
-      sameElement: el.querySelector('[data-nav]') === first,
-      marker: el.querySelector('[data-nav]')?.dataset.marker,
+      sameElement: el.querySelector('[data-action="settings"]') === first,
+      marker: el.querySelector('[data-action="settings"]')?.dataset.marker,
       before,
       after: el.querySelectorAll('*').length,
     };
@@ -35,25 +34,29 @@ test('moving a component keeps its markup and does not run init() again', async 
 });
 
 // Subscriptions to long-lived objects belong in connected(), removed in
-// disconnectedCallback(): app-nav does this with the router, so after a move
-// it still marks the current page.
-test('a moved component re-subscribes in connected(): app-nav still follows the router', async ({
+// disconnectedCallback(): the surface does this with the scene, so after a
+// move it still draws what the model adds.
+test('a moved component re-subscribes in connected(): the surface still follows the scene', async ({
   page,
 }) => {
   await page.goto('/');
+  await expect(page.locator('surface-canvas')).toBeAttached();
   await page.evaluate(() => {
-    const el = document.querySelector('app-nav');
+    const el = document.querySelector('surface-canvas');
     const holder = document.createElement('div');
     el.parentElement.insertBefore(holder, el);
     holder.append(el);
   });
-  const link = page
-    .locator('app-nav [data-nav]')
-    .getByRole('link', { name: 'Users' })
-    .first();
-  await link.click();
-  await expect(page).toHaveURL('/users');
-  await expect(link).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() =>
+    window.surface.call('create_panel', {
+      id: 'moved',
+      kind: 'markdown',
+      markdown: 'hello',
+    })
+  );
+  await expect(
+    page.locator('surface-canvas section[data-panel-id="moved"]')
+  ).toHaveCount(1);
 });
 
 // delegate() must ignore events whose target is not an Element (such as a Text
@@ -65,19 +68,18 @@ test('delegate() ignores events whose target is not an Element', async ({
   page.on('pageerror', (err) => errors.push(err.message));
 
   await page.goto('/');
-  await expect(page.locator('app-nav')).toBeVisible();
+  await expect(page.locator('chat-dock')).toBeVisible();
 
   const hits = await page.evaluate(() => {
     let count = 0;
-    const nav = document.querySelector('app-nav');
-    nav.delegate('x-delegate-test', 'button', () => {
+    const dock = document.querySelector('chat-dock');
+    dock.delegate('x-delegate-test', 'button', () => {
       count += 1;
     });
 
     const text = document.createTextNode('plain text');
     const button = document.createElement('button');
-    nav.append(text, button);
-
+    dock.append(text, button);
     text.dispatchEvent(new CustomEvent('x-delegate-test', { bubbles: true }));
     button.dispatchEvent(new CustomEvent('x-delegate-test', { bubbles: true }));
     return count;

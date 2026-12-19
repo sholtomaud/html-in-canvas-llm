@@ -1,0 +1,149 @@
+:host {
+  position: fixed;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+:host canvas.surface-main {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+:host .surface-overlay,
+:host canvas.surface-annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:host .surface-overlay {
+  pointer-events: none;
+  z-index: 0; /* own stacking context, so annotations stay on top */
+}
+:host canvas.surface-annotations {
+  pointer-events: none;
+  z-index: 1;
+}
+:host[data-mode='html-in-canvas'] .surface-overlay,
+:host[data-mode='html-in-canvas'] canvas.surface-annotations {
+  display: none;
+}
+:host .panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  pointer-events: auto;
+}
+:host .surface-overlay .panel {
+  position: absolute;
+  transform-origin: center;
+}
+:host .panel[data-shadow] {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+:host .panel[data-bare] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+:host .panel > header {
+  flex: none;
+  padding: 10px 14px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+:host .panel[data-bare] > header {
+  display: none;
+}
+:host .panel > .panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px;
+}
+:host .panel {
+  position: relative; /* offsetParent for the chart placeholder */
+}
+:host .panel > .panel-body:has(> .viz) {
+  overflow: hidden;
+  position: relative;
+}
+:host .panel > .panel-body > .viz {
+  position: absolute;
+  inset: 12px 14px;
+  display: block;
+}
+:host .panel .md h1,
+:host .panel .md h2,
+:host .panel .md h3 {
+  margin: 0.2em 0 0.4em;
+  line-height: 1.2;
+}
+:host .panel .md p,
+:host .panel .md ul,
+:host .panel .md ol,
+:host .panel .md table,
+:host .panel .md pre,
+:host .panel .md blockquote {
+  margin: 0 0 0.75em;
+}
+:host .panel .md ul,
+:host .panel .md ol {
+  padding-left: 1.4em;
+}
+:host .panel .md ul {
+  list-style: disc;
+}
+:host .panel .md ol {
+  list-style: decimal;
+}
+:host .panel .md table {
+  border-collapse: collapse;
+  width: 100%;
+}
+:host .panel .md th,
+:host .panel .md td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 6px 8px;
+  text-align: left;
+}
+:host .panel .md code {
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+:host .panel .md pre {
+  background: rgba(2, 6, 23, 0.6);
+  border-radius: 8px;
+  padding: 10px;
+  overflow: auto;
+}
+:host .panel .md pre code {
+  background: none;
+  padding: 0;
+}
+:host .panel .md a {
+  color: #93c5fd;
+}
+:host .panel .md blockquote {
+  border-left: 3px solid rgba(148, 163, 184, 0.4);
+  padding-left: 10px;
+  opacity: 0.85;
+}

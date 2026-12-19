@@ -1,0 +1,23 @@
+# Dependency updates. cooldown holds back any version for a week after it is
+# published, which keeps most malicious releases out of the lockfile; security
+# updates for known vulnerabilities are not held back.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

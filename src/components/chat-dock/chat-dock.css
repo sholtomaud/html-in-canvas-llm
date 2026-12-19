@@ -1,0 +1,262 @@
+:host {
+  --dock-width: 380px;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: block;
+  font:
+    14px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: #e2e8f0;
+}
+:host .dock {
+  box-sizing: border-box;
+  width: var(--dock-width);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(2, 6, 23, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+:host[data-hidden] .dock {
+  display: none;
+}
+:host .dock-tab {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+}
+:host button {
+  font: inherit;
+  color: inherit;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+:host button:hover {
+  background: rgba(148, 163, 184, 0.22);
+}
+:host button[aria-expanded='true'] {
+  background: rgba(99, 102, 241, 0.35);
+}
+:host button[type='submit'] {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: white;
+}
+:host .dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+:host .dock-title {
+  font-weight: 700;
+}
+:host .dock-actions {
+  display: flex;
+  gap: 4px;
+}
+:host .dock-actions button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+:host .dock-settings,
+:host .dock-tools {
+  flex: none;
+  max-height: 55%;
+  overflow: auto;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  display: grid;
+  gap: 8px;
+}
+:host .dock-settings[hidden],
+:host .dock-tools[hidden] {
+  display: none;
+}
+:host .dock-settings label {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+:host .dock-settings label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:host input:not([type='checkbox']),
+:host select,
+:host textarea {
+  font: inherit;
+  color: inherit;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 6px 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+:host .hint {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.65;
+}
+:host .dock-tools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+:host .dock-tools li code {
+  color: #a5b4fc;
+}
+:host .dock-tools pre,
+:host .msg-tool pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 11px;
+  max-height: 200px;
+  overflow: auto;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 6px;
+  padding: 6px;
+  margin: 4px 0 0;
+}
+:host .dock-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+:host .msg-user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: #4f46e5;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 12px 12px 2px 12px;
+  white-space: pre-wrap;
+}
+:host .msg-assistant {
+  display: grid;
+  gap: 6px;
+}
+:host .msg-text p,
+:host .msg-text ul,
+:host .msg-text ol,
+:host .msg-text pre {
+  margin: 0 0 0.5em;
+}
+:host .msg-text ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+:host .msg-text ol {
+  list-style: decimal;
+  padding-left: 1.3em;
+}
+:host .msg-text a {
+  color: #93c5fd;
+}
+:host .msg-text code {
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 4px;
+  padding: 0 0.3em;
+}
+:host .msg-thinking,
+:host .msg-tool {
+  font-size: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.6);
+}
+:host .msg-thinking summary,
+:host .msg-tool summary {
+  cursor: pointer;
+  opacity: 0.85;
+}
+:host .msg-thinking div {
+  white-space: pre-wrap;
+  opacity: 0.75;
+  max-height: 160px;
+  overflow: auto;
+}
+:host .msg-tool[data-state='error'] summary {
+  color: #fca5a5;
+}
+:host .msg-tool[data-state='ok'] summary::after {
+  content: ' ✓';
+  color: #86efac;
+}
+:host .msg-tool[data-state='running'] summary::after {
+  content: ' …';
+}
+:host .msg-error {
+  color: #fca5a5;
+  font-size: 13px;
+}
+:host .dock-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+:host .dock-suggestions[hidden] {
+  display: none;
+}
+:host .dock-suggestions button {
+  font-size: 12px;
+  text-align: left;
+}
+:host .dock-composer {
+  padding: 10px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  display: grid;
+  gap: 6px;
+}
+:host .dock-composer textarea {
+  resize: vertical;
+  min-height: 44px;
+}
+:host .composer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:host .dock-status {
+  flex: 1;
+  font-size: 11px;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  :host {
+    --dock-width: calc(100vw - 24px);
+    top: auto;
+    height: 55vh;
+  }
+}

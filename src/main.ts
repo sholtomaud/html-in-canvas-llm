@@ -1,13 +1,11 @@
 import './styles/global.css';
 import { Router } from './core/router/router.ts';
-import './components/nav-page/nav-page.ts';
+// The scene and tools, and window.surface, exist before any page loads.
+import './core/app.ts';
 
 const router = Router.getInstance();
 router.notFound = 'not-found-page';
-router.registerRoute({ path: '/', component: 'home-page' });
-router.registerRoute({ path: '/todo', component: 'todo-page' });
-router.registerRoute({ path: '/users', component: 'users-page' });
-router.registerRoute({ path: '/user/:name', component: 'user-page' });
+router.registerRoute({ path: '/', component: 'surface-page' });
 router.start();
 
 // Offline support (production builds only, so it never caches dev modules).
