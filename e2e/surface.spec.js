@@ -165,153 +165,154 @@ test('a provider without a key asks for one', async ({ page }) => {
 // The whole loop against Claude's Messages API, with the network mocked:
 // the request a browser sends, a streamed tool call, the tool running on the
 // page, and the follow-up request carrying the result.
-test('a streamed Claude tool call changes the page', async ({ page }) => {
-  const requests = [];
-  const sse = (events) =>
-    events
-      .map(
-        ([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
-      )
-      .join('');
-  await page.route('https://api.anthropic.com/v1/messages', async (route) => {
-    const request = route.request();
-    // WebKit hands the CORS preflight to the route too; answer it like the API.
-    if (request.method() === 'OPTIONS') {
-      await route.fulfill({
-        status: 204,
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'POST',
-          'access-control-allow-headers': '*',
-        },
+test.describe('with the Claude API mocked', () => {
+  // The production build's service worker controls the page, and WebKit does
+  // not pass requests made under a service worker to page.route.
+  test.use({ serviceWorkers: 'block' });
+
+  test('a streamed Claude tool call changes the page', async ({ page }) => {
+    const requests = [];
+    const sse = (events) =>
+      events
+        .map(
+          ([event, data]) =>
+            `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+        )
+        .join('');
+    await page.route('https://api.anthropic.com/v1/messages', async (route) => {
+      const request = route.request();
+      requests.push({
+        headers: request.headers(),
+        body: request.postDataJSON(),
       });
-      return;
-    }
-    requests.push({ headers: request.headers(), body: request.postDataJSON() });
-    const first = requests.length === 1;
-    const events = first
-      ? [
-          [
-            'message_start',
-            {
-              type: 'message_start',
-              message: { usage: { input_tokens: 100 } },
-            },
-          ],
-          [
-            'content_block_start',
-            {
-              type: 'content_block_start',
-              index: 0,
-              content_block: {
-                type: 'tool_use',
-                id: 'toolu_1',
-                name: 'create_panel',
-                input: {},
+      const first = requests.length === 1;
+      const events = first
+        ? [
+            [
+              'message_start',
+              {
+                type: 'message_start',
+                message: { usage: { input_tokens: 100 } },
               },
-            },
-          ],
-          [
-            'content_block_delta',
-            {
-              type: 'content_block_delta',
-              index: 0,
-              delta: {
-                type: 'input_json_delta',
-                partial_json: '{"id":"answer","kind":"markdown",',
+            ],
+            [
+              'content_block_start',
+              {
+                type: 'content_block_start',
+                index: 0,
+                content_block: {
+                  type: 'tool_use',
+                  id: 'toolu_1',
+                  name: 'create_panel',
+                  input: {},
+                },
               },
-            },
-          ],
-          [
-            'content_block_delta',
-            {
-              type: 'content_block_delta',
-              index: 0,
-              delta: {
-                type: 'input_json_delta',
-                partial_json: '"markdown":"# Forty-two"}',
+            ],
+            [
+              'content_block_delta',
+              {
+                type: 'content_block_delta',
+                index: 0,
+                delta: {
+                  type: 'input_json_delta',
+                  partial_json: '{"id":"answer","kind":"markdown",',
+                },
               },
-            },
-          ],
-          ['content_block_stop', { type: 'content_block_stop', index: 0 }],
-          [
-            'message_delta',
-            {
-              type: 'message_delta',
-              delta: { stop_reason: 'tool_use' },
-              usage: { output_tokens: 20 },
-            },
-          ],
-          ['message_stop', { type: 'message_stop' }],
-        ]
-      : [
-          [
-            'content_block_start',
-            {
-              type: 'content_block_start',
-              index: 0,
-              content_block: { type: 'text', text: '' },
-            },
-          ],
-          [
-            'content_block_delta',
-            {
-              type: 'content_block_delta',
-              index: 0,
-              delta: { type: 'text_delta', text: 'The answer is on the page.' },
-            },
-          ],
-          ['content_block_stop', { type: 'content_block_stop', index: 0 }],
-          [
-            'message_delta',
-            { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
-          ],
-          ['message_stop', { type: 'message_stop' }],
-        ];
-    await route.fulfill({
-      status: 200,
-      headers: {
-        'content-type': 'text/event-stream',
-        'access-control-allow-origin': '*',
-      },
-      body: sse(events),
+            ],
+            [
+              'content_block_delta',
+              {
+                type: 'content_block_delta',
+                index: 0,
+                delta: {
+                  type: 'input_json_delta',
+                  partial_json: '"markdown":"# Forty-two"}',
+                },
+              },
+            ],
+            ['content_block_stop', { type: 'content_block_stop', index: 0 }],
+            [
+              'message_delta',
+              {
+                type: 'message_delta',
+                delta: { stop_reason: 'tool_use' },
+                usage: { output_tokens: 20 },
+              },
+            ],
+            ['message_stop', { type: 'message_stop' }],
+          ]
+        : [
+            [
+              'content_block_start',
+              {
+                type: 'content_block_start',
+                index: 0,
+                content_block: { type: 'text', text: '' },
+              },
+            ],
+            [
+              'content_block_delta',
+              {
+                type: 'content_block_delta',
+                index: 0,
+                delta: {
+                  type: 'text_delta',
+                  text: 'The answer is on the page.',
+                },
+              },
+            ],
+            ['content_block_stop', { type: 'content_block_stop', index: 0 }],
+            [
+              'message_delta',
+              { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+            ],
+            ['message_stop', { type: 'message_stop' }],
+          ];
+      await route.fulfill({
+        status: 200,
+        headers: {
+          'content-type': 'text/event-stream',
+          'access-control-allow-origin': '*',
+        },
+        body: sse(events),
+      });
     });
-  });
 
-  await open(page, '/');
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Provider').selectOption('anthropic');
-  await page.getByLabel('API key', { exact: true }).fill('sk-ant-test');
-  await page.getByLabel('Message').fill('What is the answer?');
-  await page.getByRole('button', { name: 'Send' }).click();
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByLabel('Provider').selectOption('anthropic');
+    await page.getByLabel('API key', { exact: true }).fill('sk-ant-test');
+    await page.getByLabel('Message').fill('What is the answer?');
+    await page.getByRole('button', { name: 'Send' }).click();
 
-  // Checked first so a failure shows what the chat said (e.g. an error).
-  await expect(page.locator('.msg-assistant')).toContainText(
-    'The answer is on the page.'
-  );
-  await expect(page.locator('section[data-panel-id="answer"] h1')).toHaveText(
-    'Forty-two'
-  );
-  await expect(page.locator('.msg-assistant')).toContainText(
-    'The answer is on the page.'
-  );
-  expect(requests).toHaveLength(2);
-  expect(requests[0].headers['x-api-key']).toBe('sk-ant-test');
-  expect(requests[0].headers['anthropic-dangerous-direct-browser-access']).toBe(
-    'true'
-  );
-  expect(requests[0].body.model).toBe('claude-opus-5-5');
-  expect(requests[0].body.tools.map((t) => t.name)).toContain('create_panel');
-  const last = requests[1].body.messages.at(-1);
-  expect(last.content[0]).toMatchObject({
-    type: 'tool_result',
-    tool_use_id: 'toolu_1',
-    is_error: false,
+    // Checked first so a failure shows what the chat said (e.g. an error).
+    await expect(page.locator('.msg-assistant')).toContainText(
+      'The answer is on the page.'
+    );
+    await expect(page.locator('section[data-panel-id="answer"] h1')).toHaveText(
+      'Forty-two'
+    );
+    await expect(page.locator('.msg-assistant')).toContainText(
+      'The answer is on the page.'
+    );
+    expect(requests).toHaveLength(2);
+    expect(requests[0].headers['x-api-key']).toBe('sk-ant-test');
+    expect(
+      requests[0].headers['anthropic-dangerous-direct-browser-access']
+    ).toBe('true');
+    expect(requests[0].body.model).toBe('claude-opus-5-5');
+    expect(requests[0].body.tools.map((t) => t.name)).toContain('create_panel');
+    const last = requests[1].body.messages.at(-1);
+    expect(last.content[0]).toMatchObject({
+      type: 'tool_result',
+      tool_use_id: 'toolu_1',
+      is_error: false,
+    });
+    // The key is not stored unless the user asks.
+    expect(
+      await page.evaluate(() => JSON.stringify(localStorage))
+    ).not.toContain('sk-ant-test');
   });
-  // The key is not stored unless the user asks.
-  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
-    'sk-ant-test'
-  );
 });
 
 // With HTML-in-Canvas the canvas draws a panel rotated, and the browser keeps

@@ -34,3 +34,14 @@ Append-only cryptographic proof ledger. Each entry chains its attestation digest
 - **Summary:** Re-seal before first merge: the mocked Claude test checks the chat reply before the panel, so a failure shows the chat's error; adds an assertion, removes none.
 - **Previous Attestation:** `e5031069b8b9f6d310000439a1a405857dd9ccd857e110696fae4caedb755bdbe6ac4d4e77d1f476dfce9df37075be03`
 - **Attestation SHA-384:** `3d1cc230c4861da71137a4f3809080929e24567dd9787e28eea9f1b17cfb9c439ce3a8c6257a58aae510527cd451b57f`
+
+## 2026-12-19T09:54:25Z — `e480e04` (PASS)
+
+- **Commit:** `e480e04`
+- **Timestamp:** `2026-12-19T09:54:25Z`
+- **Hash Algorithm:** `sha384`
+- **Proof Lock Root SHA-384:** `150205c56ab8fbbb038de0e980229b2ffc5d5178859e67c74697181115a75b5e7f9c1601d952bb1f0b6e2f6d35543fe8`
+- **Verdict:** `PASS`
+- **Summary:** Re-seal before first merge: the mocked Claude test blocks service workers so WebKit routes its requests to the mock (CI showed them reaching the real API); the wrong preflight handler is removed; no assertion weakened.
+- **Previous Attestation:** `3d1cc230c4861da71137a4f3809080929e24567dd9787e28eea9f1b17cfb9c439ce3a8c6257a58aae510527cd451b57f`
+- **Attestation SHA-384:** `82a22749e405bf9a642a61bf1c59ae98cba670be810f60613a7bfaeb66d54031e866afe4068e794144a4963a0e418b7d`
