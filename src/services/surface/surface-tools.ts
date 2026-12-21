@@ -6,8 +6,12 @@ import type { JsonSchema } from '../llm/types.ts';
 import type { Tool } from '../tools/registry.ts';
 import {
   arrange,
+  freeArea,
+  layoutWarnings,
   resolveRect,
   type Arrangement,
+  type Overflow,
+  type Rect,
   type Viewport,
 } from './layout.ts';
 import type {
@@ -41,6 +45,11 @@ export interface SurfaceHost {
   /** Space covered by the chat, which panels should avoid. */
   reserved(): { top: number; right: number };
   renderMode(): string;
+  /**
+   * How far a rendered panel's content exceeds its box, measured after the
+   * scene change has been applied. Undefined when it cannot be measured.
+   */
+  measure?(id: string): Overflow | undefined;
   streams: {
     start(spec: StreamSpec): string;
     stop(id?: string): string[];
@@ -300,6 +309,32 @@ export function createSurfaceTools(
   scene: SceneModel,
   host: SurfaceHost
 ): Tool[] {
+  /** Layout problems for each panel id, from the scene as it is now. */
+  const warningsFor = (ids: string[]) => {
+    const viewport = host.viewport();
+    const rects: Record<string, Rect> = {};
+    for (const p of scene.snapshot().panels)
+      rects[p.id] = resolveRect(p, viewport);
+    const out: Record<string, string[]> = {};
+    for (const id of ids) {
+      const found = layoutWarnings(
+        id,
+        rects,
+        viewport,
+        host.reserved(),
+        host.measure?.(id)
+      );
+      if (found.length) out[id] = found;
+    }
+    return out;
+  };
+  /** A panel summary, with its layout problems when it has any. */
+  const report = (panel: Panel) => {
+    const summary = summarise(panel, host.viewport(), false);
+    const warnings = warningsFor([panel.id])[panel.id];
+    return warnings ? { ...summary, warnings } : summary;
+  };
+
   const panelFields = (input: Record<string, unknown>) => {
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(panelProperties))
@@ -311,7 +346,7 @@ export function createSurfaceTools(
     {
       name: 'get_surface',
       description:
-        'Describes the page: viewport size, the area the chat covers (keep important panels out of it), the render mode, every panel with its pixel rect, drawing layers and running streams. Call it before laying things out, and whenever you are unsure what is on screen.',
+        'Describes the page: viewport size, free_area (the rect the chat leaves free: lay panels out inside it), the render mode, every panel with its pixel rect and any layout warnings (overlaps, cut-off content, panels under the chat), drawing layers and running streams. Call it before laying things out, and whenever you are unsure what is on screen.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -324,16 +359,25 @@ export function createSurfaceTools(
       run: (input) => {
         const viewport = host.viewport();
         const state = scene.snapshot();
+        const warnings = warningsFor(state.panels.map((p) => p.id));
         return {
           viewport,
+          free_area: freeArea(viewport, host.reserved()),
           chat_area: {
             ...host.reserved(),
             note: 'The chat covers this many pixels at the right edge (and top) of the viewport.',
           },
           render_mode: host.renderMode(),
-          panels: state.panels.map((p) =>
-            summarise(p, viewport, Boolean(input.include_content))
-          ),
+          panels: state.panels.map((p) => {
+            const summary = summarise(
+              p,
+              viewport,
+              Boolean(input.include_content)
+            );
+            return warnings[p.id]
+              ? { ...summary, warnings: warnings[p.id] }
+              : summary;
+          }),
           layers: state.layers.map((l) => ({
             name: l.name,
             above: l.above,
@@ -347,7 +391,7 @@ export function createSurfaceTools(
     {
       name: 'create_panel',
       description:
-        'Puts a panel on the surface, or replaces the panel with the same id. Positions and sizes are CSS pixels or viewport percentages. Use html for rich custom layouts (cards, tables, infographics, inline SVG), markdown for prose, chart for numbers, diagram for structure and flows. Returns the panel id and its pixel rect.',
+        'Puts a panel on the surface, or replaces the panel with the same id. Positions and sizes are CSS pixels or viewport percentages. Use html for rich custom layouts (cards, tables, infographics, inline SVG), markdown for prose, chart for numbers, diagram for structure and flows. Returns the panel id and its pixel rect, plus warnings when it overlaps another panel, reaches under the chat or off screen, or its content is cut off: fix those with update_panel.',
       inputSchema: {
         type: 'object',
         required: ['kind'],
@@ -366,7 +410,7 @@ export function createSurfaceTools(
           ...fields,
           kind,
         } as PanelInput);
-        return summarise(panel, host.viewport(), false);
+        return report(panel);
       },
     },
     {
@@ -385,7 +429,7 @@ export function createSurfaceTools(
         const { id, ...fields } = panelFields(input);
         const panel = scene.patchPanel(String(id), fields as Partial<Panel>);
         if (fields.kind) checkContent(panel.kind, panel);
-        return summarise(panel, host.viewport(), false);
+        return report(panel);
       },
     },
     {
@@ -421,7 +465,7 @@ export function createSurfaceTools(
     {
       name: 'arrange_panels',
       description:
-        'Tiles panels to fill the free area (the viewport minus the chat). grid: equal cells. columns or rows: one direction. focus: the first id gets 70% and the rest stack beside it. Defaults to all panels in stacking order.',
+        'Tiles panels to fill the free area (the viewport minus the chat). grid: equal cells. columns or rows: one direction. focus: the first id gets 70% and the rest stack beside it. Defaults to all panels in stacking order. Reports panels whose content no longer fits.',
       inputSchema: {
         type: 'object',
         required: ['layout'],
@@ -458,6 +502,7 @@ export function createSurfaceTools(
             h: Math.round(r.h),
           });
         }
+        const warnings = warningsFor(ids);
         return Object.fromEntries(
           Object.entries(rects).map(([id, r]) => [
             id,
@@ -466,6 +511,7 @@ export function createSurfaceTools(
               y: Math.round(r.y),
               w: Math.round(r.w),
               h: Math.round(r.h),
+              ...(warnings[id] ? { warnings: warnings[id] } : {}),
             },
           ])
         );

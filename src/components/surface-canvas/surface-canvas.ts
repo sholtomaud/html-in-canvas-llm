@@ -1,5 +1,5 @@
 import { BaseComponent } from '../../core/base-component.ts';
-import { renderMode, scene } from '../../core/app.ts';
+import { layout, renderMode, scene } from '../../core/app.ts';
 import {
   drawBackground,
   drawChart,
@@ -66,12 +66,31 @@ export class SurfaceCanvasComponent extends BaseComponent {
     scene.addEventListener('change', this.#onChange);
     addEventListener('resize', this.#onResize);
     this.#onResize();
+    layout.measure = (id) => this.#measure(id);
   }
 
   disconnectedCallback() {
     scene.removeEventListener('change', this.#onChange);
     removeEventListener('resize', this.#onResize);
     cancelAnimationFrame(this.#frame);
+    layout.measure = undefined;
+  }
+
+  /**
+   * How far an HTML or markdown panel's content exceeds its body. Panels are
+   * rendered synchronously on each scene change, so reading the scroll size
+   * here lays out the content the model just sent.
+   */
+  #measure(id: string) {
+    const element = this.#elements.get(id);
+    const kind = element?.dataset.kind;
+    if (!element || (kind !== 'html' && kind !== 'markdown')) return undefined;
+    const body = element.querySelector<HTMLElement>('.panel-body');
+    if (!body) return undefined;
+    return {
+      overflowX: Math.max(0, body.scrollWidth - body.clientWidth),
+      overflowY: Math.max(0, body.scrollHeight - body.clientHeight),
+    };
   }
 
   #onResize = () => {
