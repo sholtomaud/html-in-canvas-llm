@@ -1,4 +1,4 @@
-import type { JsonSchema, ToolSpec } from '../llm/types.ts';
+import type { JsonSchema, ToolImage, ToolSpec } from '../llm/types.ts';
 import { validate } from './schema.ts';
 
 export interface Tool extends ToolSpec {
@@ -9,6 +9,17 @@ export interface Tool extends ToolSpec {
 export interface ToolResult {
   content: string;
   isError: boolean;
+  images?: ToolImage[];
+}
+
+/** Return this from `run` to send images back with the text. */
+export class ToolOutput {
+  readonly content: string;
+  readonly images: ToolImage[];
+  constructor(content: string, images: ToolImage[] = []) {
+    this.content = content;
+    this.images = images;
+  }
 }
 
 /**
@@ -71,6 +82,11 @@ export class ToolRegistry extends EventTarget {
     }
     try {
       const value = await tool.run(input ?? {});
+      if (value instanceof ToolOutput) {
+        return value.images.length
+          ? { content: value.content, isError: false, images: value.images }
+          : { content: value.content, isError: false };
+      }
       const content =
         value === undefined
           ? 'ok'

@@ -5,6 +5,7 @@ import type {
   Provider,
   ProviderConfig,
   StreamEvent,
+  ToolImage,
   ToolResultPart,
   Usage,
 } from '../llm/types.ts';
@@ -28,6 +29,7 @@ export type AgentEvent =
       name: string;
       content: string;
       isError: boolean;
+      images?: ToolImage[];
     }
   | { type: 'usage'; usage: Usage }
   | { type: 'error'; message: string }
@@ -135,7 +137,11 @@ export class Agent {
       if (calls.length) {
         const results: ToolResultPart[] = [];
         for (const call of calls) {
-          let result: { content: string; isError: boolean };
+          let result: {
+            content: string;
+            isError: boolean;
+            images?: ToolImage[];
+          };
           if (signal?.aborted) {
             result = {
               content: 'Cancelled by the user before this tool ran.',

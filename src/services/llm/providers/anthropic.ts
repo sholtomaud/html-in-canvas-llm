@@ -38,7 +38,19 @@ function toContent(message: ChatMessage): Block[] {
         return {
           type: 'tool_result',
           tool_use_id: part.id,
-          content: part.content,
+          content: part.images?.length
+            ? [
+                { type: 'text', text: part.content },
+                ...part.images.map((image) => ({
+                  type: 'image',
+                  source: {
+                    type: 'base64',
+                    media_type: image.mediaType,
+                    data: image.data,
+                  },
+                })),
+              ]
+            : part.content,
           is_error: part.isError ?? false,
         };
     }

@@ -36,6 +36,9 @@ function toMessages(request: ChatRequest): Message[] {
         ...(calls.length ? { tool_calls: calls } : {}),
       });
     } else {
+      // Tool messages only carry text, so images follow them in a user
+      // message (after all of them: they must directly follow the call).
+      const images: Message[] = [];
       for (const part of message.parts) {
         if (part.type === 'tool_result') {
           out.push({
@@ -43,8 +46,23 @@ function toMessages(request: ChatRequest): Message[] {
             tool_call_id: part.id,
             content: part.content,
           });
+          if (part.images?.length) {
+            images.push(
+              {
+                type: 'text',
+                text: `Image returned by ${part.name} (${part.id}):`,
+              },
+              ...part.images.map((image) => ({
+                type: 'image_url',
+                image_url: {
+                  url: `data:${image.mediaType};base64,${image.data}`,
+                },
+              }))
+            );
+          }
         }
       }
+      if (images.length) out.push({ role: 'user', content: images });
       if (text) out.push({ role: 'user', content: text });
     }
   }
