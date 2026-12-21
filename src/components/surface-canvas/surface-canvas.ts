@@ -295,7 +295,7 @@ export class SurfaceCanvasComponent extends BaseComponent {
       if (fx.opacity !== undefined) ctx.globalAlpha = fx.opacity;
       if (fx.blur) ctx.filter = `blur(${fx.blur}px)`;
       try {
-        drawElement(ctx, element, rect.x, rect.y);
+        drawElement(ctx, element, rect.x, rect.y, rect.width, rect.height);
         if (this.#undrawn.delete(element)) reattach.push(element);
       } catch (error) {
         // No snapshot yet (first frame after the element was added): paint

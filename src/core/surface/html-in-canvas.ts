@@ -12,7 +12,9 @@ interface ElementDrawingContext extends CanvasRenderingContext2D {
   drawElementImage(
     element: Element,
     dx: number,
-    dy: number
+    dy: number,
+    dwidth: number,
+    dheight: number
   ): DOMMatrix | undefined;
 }
 
@@ -38,20 +40,27 @@ export function markDrawable(element: Element): void {
 }
 
 /**
- * Draws an element into the canvas at (x, y) under the current transform.
- * Older builds return the transform that makes the element's hit-testing
+ * Draws an element into the canvas at (x, y), width by height, under the
+ * current transform. The size is required: without it the element is drawn
+ * at its default size in canvas grid pixels, which on a screen with a
+ * devicePixelRatio of 2 is twice its CSS size once the context is scaled to
+ * CSS pixels. Older builds return the transform that makes the element's hit-testing
  * match where it was drawn; apply it so clicks and selection line up.
  */
 export function drawElement(
   ctx: CanvasRenderingContext2D,
   element: HTMLElement,
   x: number,
-  y: number
+  y: number,
+  width: number,
+  height: number
 ): void {
   const transform = (ctx as ElementDrawingContext).drawElementImage(
     element,
     x,
-    y
+    y,
+    width,
+    height
   );
   if (transform && typeof transform === 'object' && 'is2D' in transform) {
     element.style.transform = transform.toString();
