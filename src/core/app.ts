@@ -1,6 +1,7 @@
 // The page's shared objects: the scene the model edits, the tools it calls,
 // and the stream runner. Components import these instead of creating their
 // own, so the chat, the surface and window.surface all see the same state.
+import type { Overflow } from '../services/surface/layout.ts';
 import { SceneModel } from '../services/surface/scene.ts';
 import { createSurfaceTools } from '../services/surface/surface-tools.ts';
 import { ToolRegistry } from '../services/tools/registry.ts';
@@ -14,8 +15,15 @@ export const scene = new SceneModel();
 export const streams = new StreamRunner(scene);
 export const tools = new ToolRegistry();
 
-/** Space the chat covers, updated by the chat dock. */
-export const layout = { reservedRight: 0, reservedTop: 0 };
+/**
+ * Space the chat covers, updated by the chat dock, and how far a panel's
+ * content overflows its box, measured by the surface once it has rendered.
+ */
+export const layout: {
+  reservedRight: number;
+  reservedTop: number;
+  measure?: (id: string) => Overflow | undefined;
+} = { reservedRight: 0, reservedTop: 0 };
 
 /** html-in-canvas when the browser supports it, unless ?render=dom asks otherwise. */
 export function renderMode(): RenderMode {
@@ -28,6 +36,7 @@ createSurfaceTools(scene, {
   viewport: () => ({ width: innerWidth, height: innerHeight }),
   reserved: () => ({ top: layout.reservedTop, right: layout.reservedRight }),
   renderMode,
+  measure: (id) => layout.measure?.(id),
   streams,
 }).forEach((tool) => tools.register(tool));
 
