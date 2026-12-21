@@ -10,7 +10,10 @@ export interface ShaderDef {
   description: string;
   /** Redrawn every frame (uses u_time). */
   animated: boolean;
-  /** GLSL ES 1.0 body. Inputs: v_uv, u_image, u_time, u_strength, u_size. */
+  /**
+   * GLSL ES 1.0 body. Inputs: v_uv, u_image (premultiplied alpha), u_time,
+   * u_strength, u_size. Output must be premultiplied too.
+   */
   source: string;
 }
 
@@ -79,6 +82,7 @@ void main() {
   float scan = 0.82 + 0.18 * sin(uv.y * u_size.y * 1.4 - u_time * 6.0);
   float vignette = 1.0 - 0.35 * u_strength * dot(c, c);
   gl_FragColor = vec4(vec3(r, base.g, b) * scan * vignette, base.a);
+  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(base.a));
 }`,
   },
   glitch: {
@@ -121,11 +125,14 @@ void main() {
   vec2 uv = v_uv;
   uv.x += (hash(floor(uv.y * 80.0) + floor(u_time * 20.0)) - 0.5) * 0.004 * u_strength;
   vec4 base = texture2D(u_image, uv);
-  float luma = dot(base.rgb, vec3(0.299, 0.587, 0.114));
-  vec3 tint = mix(base.rgb, vec3(0.3, 0.9, 1.0) * (0.35 + luma), 0.7 * min(1.0, u_strength));
+  // Pixels are premultiplied: work on the straight colour, then multiply back.
+  vec3 rgb = base.a > 0.0 ? base.rgb / base.a : vec3(0.0);
+  float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+  vec3 tint = mix(rgb, vec3(0.3, 0.9, 1.0) * (0.35 + luma), 0.7 * min(1.0, u_strength));
   float lines = 0.75 + 0.25 * sin((uv.y + u_time * 0.08) * u_size.y * 0.9);
   float flicker = 0.92 + 0.08 * hash(floor(u_time * 15.0));
-  gl_FragColor = vec4(tint * lines * flicker, base.a * (0.85 + 0.15 * lines));
+  float alpha = base.a * (0.85 + 0.15 * lines);
+  gl_FragColor = vec4(min(tint * lines * flicker, vec3(1.0)) * alpha, alpha);
 }`,
   },
 } satisfies Record<string, ShaderDef>;

@@ -27,6 +27,9 @@ import type {
   Shape,
 } from './scene.ts';
 import type { StreamSource } from './streams.ts';
+import { BLEND_MODES } from './scene.ts';
+import { CLIP_SHAPES } from './clip.ts';
+import { SHADERS, SHADER_NAMES } from './shaders.ts';
 
 export interface StreamSpec {
   panelId: string;
@@ -187,6 +190,28 @@ const effectsSchema: JsonSchema = {
     scale: { type: 'number' },
     opacity: { type: 'number', minimum: 0, maximum: 1 },
     blur: { type: 'number', description: 'Pixels' },
+    blend: {
+      type: 'string',
+      enum: [...BLEND_MODES],
+      description:
+        'How the panel mixes with the pixels beneath it (CSS blend modes). With a bare panel over a drawing or another panel: multiply darkens, screen lightens, difference inverts.',
+    },
+    clip: {
+      type: 'string',
+      enum: [...CLIP_SHAPES],
+      description: 'Clips the panel to a shape inside its box',
+    },
+    shader: {
+      type: 'string',
+      enum: [...SHADER_NAMES, 'none'],
+      description: `A WebGL shader run over the panel's live pixels, every frame for animated ones; the HTML stays selectable and clickable. HTML-in-Canvas mode only (ignored in the DOM fallback). ${SHADER_NAMES.map((n) => `${n}: ${SHADERS[n].description}`).join(' ')}`,
+    },
+    strength: {
+      type: 'number',
+      minimum: 0,
+      maximum: 2,
+      description: 'Shader intensity; 1 is the designed look',
+    },
   },
 };
 
@@ -250,6 +275,12 @@ const shapeSchema: JsonSchema = {
     stroke: { type: 'string' },
     width: { type: 'number', description: 'Line width' },
     dash: { type: 'array', items: { type: 'number' } },
+    blend: {
+      type: 'string',
+      enum: [...BLEND_MODES],
+      description:
+        'How the shape mixes with what is beneath it, HTML included: e.g. a yellow rect with multiply is a highlighter over text',
+    },
   },
 };
 
@@ -378,9 +409,14 @@ export function createSurfaceTools(
               ? { ...summary, warnings: warnings[p.id] }
               : summary;
           }),
+          camera: {
+            ...scene.camera,
+            note: 'Panels and drawings are in world coordinates; the camera shows the world from (x, y) at this zoom. Change it with set_camera.',
+          },
           layers: state.layers.map((l) => ({
             name: l.name,
             above: l.above,
+            ...(l.z !== undefined ? { z: l.z } : {}),
             shapes: l.shapes.length,
           })),
           background: state.background,
@@ -541,7 +577,7 @@ export function createSurfaceTools(
     {
       name: 'draw',
       description:
-        "Draws vector shapes straight onto the canvas in a named layer, in viewport pixel coordinates. Use it for annotations (arrows pointing at panels, highlights, labels) or decoration. replace (default) swaps the layer's shapes; append adds to them; an empty list deletes the layer. above: false draws beneath the panels.",
+        "Draws vector shapes straight onto the canvas in a named layer, in world coordinates (viewport pixels at the default camera; they pan and zoom with the panels). Use it for annotations (arrows pointing at panels, highlights, labels) or decoration. replace (default) swaps the layer's shapes; append adds to them; an empty list deletes the layer. above: false draws beneath the panels.",
       inputSchema: {
         type: 'object',
         required: ['layer', 'shapes'],
@@ -550,6 +586,11 @@ export function createSurfaceTools(
           shapes: { type: 'array', items: shapeSchema },
           mode: { type: 'string', enum: ['replace', 'append'] },
           above: { type: 'boolean' },
+          z: {
+            type: 'number',
+            description:
+              'Stack the layer among the panels: drawn over panels with a lower z and under those with a higher one (e.g. z 1.5 passes over panel z 1 and behind panel z 2). Overrides above.',
+          },
         },
       },
       run: (input) => {
@@ -557,6 +598,7 @@ export function createSurfaceTools(
         scene.setLayer(String(input.layer), shapes, {
           mode: input.mode as 'replace' | 'append' | undefined,
           above: input.above as boolean | undefined,
+          z: input.z as number | undefined,
         });
         return `Layer ${input.layer}: ${shapes.length} shapes`;
       },

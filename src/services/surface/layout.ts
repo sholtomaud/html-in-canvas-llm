@@ -142,8 +142,18 @@ export function layoutWarnings(
       );
   }
 
+  // A panel wholly beyond the first screen is placed there on purpose: the
+  // surface is an infinite canvas and the camera can move to it.
+  const beyond =
+    r.x >= viewport.width ||
+    r.y >= viewport.height ||
+    r.x + r.width <= 0 ||
+    r.y + r.height <= 0;
+
   const chatLeft = free.x + free.w;
-  if (reserved.right && r.x + r.width > chatLeft + SLACK)
+  if (beyond) {
+    // No edge warnings.
+  } else if (reserved.right && r.x + r.width > chatLeft + SLACK)
     warnings.push(
       `It reaches ${round(r.x + r.width - chatLeft)}px under the chat, which covers x >= ${round(chatLeft)}. Keep x + w <= ${round(chatLeft)}.`
     );
@@ -151,11 +161,11 @@ export function layoutWarnings(
     warnings.push(
       `Its right edge is ${round(r.x + r.width - viewport.width)}px past the viewport (width ${viewport.width}).`
     );
-  if (r.y + r.height > viewport.height + SLACK)
+  if (!beyond && r.y + r.height > viewport.height + SLACK)
     warnings.push(
       `Its bottom edge is ${round(r.y + r.height - viewport.height)}px below the viewport (height ${viewport.height}). Keep y + h <= ${viewport.height}.`
     );
-  if (r.x < -SLACK || r.y < free.y - SLACK)
+  if (!beyond && (r.x < -SLACK || r.y < free.y - SLACK))
     warnings.push(
       `It starts outside the visible area (x ${round(r.x)}, y ${round(r.y)}).`
     );
