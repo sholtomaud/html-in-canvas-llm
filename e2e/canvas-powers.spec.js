@@ -252,8 +252,9 @@ test('clip, blend and layers stacked between panels share one surface', async ({
 
   // Clipped to a circle: the corner of the box is background.
   await solid('clipped', '#ffffff', 600, 3, { clip: 'circle' });
-  await expect.poll(() => pixel(page, 605, 105)).toEqual([0, 0, 0]);
-  expect(await pixel(page, 700, 200)).toEqual([255, 255, 255]);
+  // Wait for the panel to be drawn, then check the corner.
+  await expect.poll(() => pixel(page, 700, 200)).toEqual([255, 255, 255]);
+  expect(await pixel(page, 605, 105)).toEqual([0, 0, 0]);
 
   // difference with white inverts what is beneath.
   await call(page, 'update_panel', {
