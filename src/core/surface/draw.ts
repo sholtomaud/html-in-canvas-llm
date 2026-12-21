@@ -2,20 +2,34 @@
 // layers, charts and diagrams. Geometry comes from the pure services.
 import { chartGeometry } from '../../services/surface/chart.ts';
 import { layoutDiagram } from '../../services/surface/diagram.ts';
+import type { Camera } from '../../services/surface/camera.ts';
 import type {
   Background,
+  BlendMode,
   ChartSpec,
   DiagramSpec,
   Shape,
 } from '../../services/surface/scene.ts';
 
+/** Canvas composite operation for a CSS blend mode ('normal' draws over). */
+export function compositeFor(
+  blend: BlendMode | undefined
+): GlobalCompositeOperation {
+  return !blend || blend === 'normal' ? 'source-over' : blend;
+}
+
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
+/**
+ * Fills the viewport (screen coordinates) and draws the grid in world
+ * coordinates, so it pans and zooms with the panels.
+ */
 export function drawBackground(
   ctx: CanvasRenderingContext2D,
   bg: Background,
   width: number,
-  height: number
+  height: number,
+  camera: Camera = { x: 0, y: 0, zoom: 1 }
 ): void {
   if (bg.gradient && bg.gradient.length >= 2) {
     const gradient = ctx.createLinearGradient(0, 0, width, height);
@@ -27,15 +41,21 @@ export function drawBackground(
     ctx.fillStyle = bg.color ?? '#0b1020';
   }
   ctx.fillRect(0, 0, width, height);
-  if (bg.grid && bg.grid > 2) {
+  // Grid lines in screen pixels; skip when they would be too dense to see.
+  const step = (bg.grid ?? 0) * camera.zoom;
+  if (bg.grid && bg.grid > 2 && step >= 4) {
     ctx.strokeStyle = bg.gridColor ?? 'rgba(148,163,184,0.08)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = bg.grid; x < width; x += bg.grid) {
+    const first = (origin: number) =>
+      (Math.ceil(origin / bg.grid!) * bg.grid! - origin) * camera.zoom;
+    for (let x = first(camera.x); x < width; x += step) {
+      if (x <= 0) continue;
       ctx.moveTo(Math.round(x) + 0.5, 0);
       ctx.lineTo(Math.round(x) + 0.5, height);
     }
-    for (let y = bg.grid; y < height; y += bg.grid) {
+    for (let y = first(camera.y); y < height; y += step) {
+      if (y <= 0) continue;
       ctx.moveTo(0, Math.round(y) + 0.5);
       ctx.lineTo(width, Math.round(y) + 0.5);
     }
@@ -76,6 +96,7 @@ export function drawShapes(
     ctx.strokeStyle = s.stroke ?? '#e2e8f0';
     ctx.fillStyle = s.fill ?? s.stroke ?? '#e2e8f0';
     ctx.setLineDash(s.dash ?? []);
+    if (s.blend) ctx.globalCompositeOperation = compositeFor(s.blend);
     const x = s.x ?? 0;
     const y = s.y ?? 0;
     switch (s.type) {

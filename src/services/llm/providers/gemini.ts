@@ -2,6 +2,7 @@
 import type {
   ChatMessage,
   ChatRequest,
+  Part,
   Provider,
   ProviderConfig,
   SSEMessage,
@@ -16,27 +17,38 @@ function toContent(message: ChatMessage) {
   if (message.role === 'assistant' && message.raw?.provider === 'gemini') {
     return { role: 'model', parts: message.raw.data as GeminiPart[] };
   }
-  const parts = message.parts.map((part): GeminiPart => {
-    switch (part.type) {
-      case 'text':
-        return { text: part.text };
-      case 'tool_call':
-        return {
-          functionCall: { id: part.id, name: part.name, args: part.args },
-        };
-      case 'tool_result':
-        return {
-          functionResponse: {
-            id: part.id,
-            name: part.name,
-            response: part.isError
-              ? { error: part.content }
-              : { result: part.content },
-          },
-        };
-    }
-  });
+  const parts = message.parts.flatMap((part): GeminiPart[] =>
+    part.type === 'tool_result' && part.images?.length
+      ? [
+          toPart(part),
+          ...part.images.map((image) => ({
+            inlineData: { mimeType: image.mediaType, data: image.data },
+          })),
+        ]
+      : [toPart(part)]
+  );
   return { role: message.role === 'assistant' ? 'model' : 'user', parts };
+}
+
+function toPart(part: Part): GeminiPart {
+  switch (part.type) {
+    case 'text':
+      return { text: part.text };
+    case 'tool_call':
+      return {
+        functionCall: { id: part.id, name: part.name, args: part.args },
+      };
+    case 'tool_result':
+      return {
+        functionResponse: {
+          id: part.id,
+          name: part.name,
+          response: part.isError
+            ? { error: part.content }
+            : { result: part.content },
+        },
+      };
+  }
 }
 
 function buildRequest(config: ProviderConfig, request: ChatRequest) {

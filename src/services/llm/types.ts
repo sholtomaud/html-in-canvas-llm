@@ -36,12 +36,19 @@ export interface ToolCallPart {
   name: string;
   args: Record<string, unknown>;
 }
+/** A base64-encoded image, e.g. a snapshot of the surface. */
+export interface ToolImage {
+  mediaType: 'image/png' | 'image/jpeg' | 'image/webp';
+  data: string;
+}
 export interface ToolResultPart {
   type: 'tool_result';
   id: string;
   name: string;
   content: string;
   isError?: boolean;
+  /** Images the tool returned, for models that can see them. */
+  images?: ToolImage[];
 }
 export type Part = TextPart | ToolCallPart | ToolResultPart;
 

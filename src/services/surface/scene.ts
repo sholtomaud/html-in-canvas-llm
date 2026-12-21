@@ -1,6 +1,9 @@
 // The state of the surface: what the model has put on the page. Pure data, no
 // DOM, so the tools that change it are unit-tested in Node and the renderer
 // is the only code that touches the canvas.
+import { IDENTITY, clampZoom, type Camera } from './camera.ts';
+import type { ClipShape } from './clip.ts';
+import type { ShaderName } from './shaders.ts';
 
 /** A length in CSS pixels, or a percentage of the viewport such as "50%". */
 export type Length = number | string;
@@ -19,12 +22,41 @@ export interface PanelStyle {
   bare?: boolean;
 }
 
+/** Ways a panel's pixels can mix with what is beneath them (CSS names). */
+export const BLEND_MODES = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'color-dodge',
+  'color-burn',
+  'hard-light',
+  'soft-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const;
+export type BlendMode = (typeof BLEND_MODES)[number];
+
 /** Applied by the canvas when drawing the panel (or as CSS in fallback). */
 export interface PanelEffects {
   rotate?: number;
   scale?: number;
   opacity?: number;
   blur?: number;
+  /** How the panel mixes with the pixels beneath it. */
+  blend?: BlendMode;
+  /** Clip the panel to a shape. */
+  clip?: ClipShape;
+  /** A WebGL shader run over the panel's pixels (HTML-in-Canvas only). */
+  shader?: ShaderName | 'none';
+  /** Shader intensity, 0 to 2; 1 is the designed look. */
+  strength?: number;
 }
 
 export type Point = [number, number];
@@ -100,12 +132,20 @@ export interface Shape {
   stroke?: string;
   width?: number;
   dash?: number[];
+  /** How the shape mixes with the pixels beneath it. */
+  blend?: BlendMode;
 }
 
 export interface Layer {
   name: string;
   /** Drawn above the panels (annotations) or below them (decoration). */
   above: boolean;
+  /**
+   * Stacking order among the panels: a layer with z is drawn above panels
+   * with a lower z and below those with a higher one, so a line can pass
+   * behind one panel and over another. Without z, `above` decides.
+   */
+  z?: number;
   shapes: Shape[];
 }
 
@@ -127,8 +167,10 @@ export interface SceneState {
 export type PanelInput = Omit<Panel, 'id' | 'z'> & { id?: string; z?: number };
 
 export interface SceneChange {
-  kind: 'panels' | 'data' | 'layers' | 'background';
+  kind: 'panels' | 'data' | 'layers' | 'background' | 'camera';
   id?: string;
+  /** For camera changes: who moved it. A person's pan or zoom stops a tour. */
+  source?: 'user' | 'model';
 }
 
 const clone = <T>(value: T): T => structuredClone(value);
@@ -138,6 +180,7 @@ export class SceneModel extends EventTarget {
   #panels = new Map<string, Panel>();
   #layers = new Map<string, Layer>();
   #background: Background = {};
+  #camera: Camera = { ...IDENTITY };
   #nextId = 1;
 
   #emit(change: SceneChange) {
@@ -224,7 +267,7 @@ export class SceneModel extends EventTarget {
   setLayer(
     name: string,
     shapes: Shape[],
-    options: { mode?: 'replace' | 'append'; above?: boolean } = {}
+    options: { mode?: 'replace' | 'append'; above?: boolean; z?: number } = {}
   ): void {
     const existing = this.#layers.get(name);
     const all =
@@ -232,12 +275,15 @@ export class SceneModel extends EventTarget {
         ? [...existing.shapes, ...shapes]
         : shapes;
     if (!all.length) this.#layers.delete(name);
-    else
+    else {
+      const z = options.z ?? existing?.z;
       this.#layers.set(name, {
         name,
         above: options.above ?? existing?.above ?? true,
+        ...(z !== undefined ? { z } : {}),
         shapes: clone(all),
       });
+    }
     this.#emit({ kind: 'layers' });
   }
 
@@ -246,9 +292,25 @@ export class SceneModel extends EventTarget {
     this.#emit({ kind: 'background' });
   }
 
+  /** Kept out of snapshot(): where the view is looking is not content. */
+  get camera(): Camera {
+    return { ...this.#camera };
+  }
+
+  setCamera(camera: Camera, source: 'user' | 'model' = 'model'): void {
+    const next = {
+      x: Number.isFinite(camera.x) ? camera.x : 0,
+      y: Number.isFinite(camera.y) ? camera.y : 0,
+      zoom: clampZoom(camera.zoom),
+    };
+    this.#camera = next;
+    this.#emit({ kind: 'camera', source });
+  }
+
   clear(options: { background?: boolean } = {}): void {
     this.#panels.clear();
     this.#layers.clear();
+    this.#camera = { ...IDENTITY };
     this.#nextId = 1;
     if (options.background) this.#background = {};
     this.#emit({ kind: 'panels' });

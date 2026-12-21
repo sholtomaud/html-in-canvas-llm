@@ -147,3 +147,74 @@
   padding-left: 10px;
   opacity: 0.85;
 }
+:host canvas.surface-main {
+  touch-action: none; /* pan and pinch move the camera */
+  cursor: grab;
+}
+:host[data-panning] canvas.surface-main {
+  cursor: grabbing;
+}
+:host .camera-hud {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(8px);
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+:host .camera-hud:hover,
+:host .camera-hud:focus-within,
+:host[data-camera='moved'] .camera-hud {
+  opacity: 1;
+}
+/* At rest the toolbar is one small zoom pill, so it hides little content. */
+:host:not([data-camera='moved'])
+  .camera-hud:not(:hover, :focus-within)
+  button:not([data-zoom='reset']) {
+  display: none;
+}
+:host .camera-hud button {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #e2e8f0;
+  font:
+    500 13px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+:host .camera-hud button:hover,
+:host .camera-hud button:focus-visible {
+  background: rgba(148, 163, 184, 0.18);
+}
+:host .tour-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  z-index: 2;
+  max-width: min(720px, 60vw);
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.78);
+  color: #f8fafc;
+  font:
+    500 18px/1.45 system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+:host .tour-caption[hidden] {
+  display: none;
+}
