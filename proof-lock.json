@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "algorithm": "sha384",
-  "rootDigest": "150205c56ab8fbbb038de0e980229b2ffc5d5178859e67c74697181115a75b5e7f9c1601d952bb1f0b6e2f6d35543fe8",
+  "rootDigest": "699480ca0c124f5b7c9047873f78a0606e3cf542aa53ea61c9a841889105b58eb50b73f9bdc03443cab6f09361639fcd",
   "metricFloors": {
     "minUnitTests": 0,
     "minPropertyTests": 0,
@@ -30,6 +30,16 @@
       "digest": "3a06c95beff9c643dc7b565a00b28ccfcaf156fa0adbccef03f007f70646fbd0b5d03a291df2a48229b367f447005ab5"
     },
     {
+      "path": "e2e/hidpi.spec.js",
+      "zone": "tests",
+      "digest": "fd7d135e07e1bde245ff928c874388c571b9640d93257f9c8a50a239a7070935723ffd12dd86b5e166a0a7f2e4de274d"
+    },
+    {
+      "path": "e2e/layout-feedback.spec.js",
+      "zone": "tests",
+      "digest": "145b1460d6830e00784ac7b26e3328c1947cdfa83e91fc700d2de4efabcb8dacf82a5c04df6bf2fe98597dd16157cece"
+    },
+    {
       "path": "e2e/script-load.spec.js",
       "zone": "tests",
       "digest": "6462045411edf7a0499b3e2be109fe1b9eec8484a8274a3eb5e8532400a3c9f058ab3277d62b81c8fc360868d7c9ec47"
@@ -52,7 +62,7 @@
     {
       "path": "playwright.config.js",
       "zone": "harness",
-      "digest": "bc5fb3c2be4baa7c4d77f5462413c4e621db08e0202b9c4dc8d822bc1704381c359970c91be70aec8d2460d8552329e6"
+      "digest": "6afbfb99b4e10b6f2d765d6a0cb06aa208ba31e63df6e74a968ecb00a7d376ddec802e8fcbf5929ceb56899eab05adf2"
     },
     {
       "path": "scripts/boba.test.ts",
@@ -118,6 +128,11 @@
       "path": "src/services/surface/diagram.test.ts",
       "zone": "tests",
       "digest": "3530edad0f3fd4699673917426c24402a8f7638a0eccd882764e858c06f0e0fec79fbfaa6e41ab24cade0ff6053cbba1"
+    },
+    {
+      "path": "src/services/surface/layout-feedback.test.ts",
+      "zone": "tests",
+      "digest": "957ce2b99592dea354459062123582c19087ae9003397a9e2a824ababce504e8f1a3de8dc1b0e2315d3ceaad1cb3b71a"
     },
     {
       "path": "src/services/surface/layout.test.ts",
