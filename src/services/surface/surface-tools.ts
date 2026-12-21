@@ -284,15 +284,39 @@ const shapeSchema: JsonSchema = {
   },
 };
 
-function checkContent(kind: PanelKind, input: Partial<Panel>) {
-  const field = {
-    html: 'html',
-    markdown: 'markdown',
-    chart: 'chart',
-    diagram: 'diagram',
-  }[kind] as keyof Panel;
-  if (input[field] === undefined)
-    throw new Error(`A ${kind} panel needs a "${field}" field`);
+const contentField = {
+  html: 'html',
+  markdown: 'markdown',
+  chart: 'chart',
+  diagram: 'diagram',
+} as const satisfies Record<PanelKind, keyof Panel>;
+
+/** The kind a panel's content implies, for update_panel on a new id. */
+function kindFrom(input: Record<string, unknown>): PanelKind | undefined {
+  if (typeof input.kind === 'string' && input.kind in contentField)
+    return input.kind as PanelKind;
+  return (Object.keys(contentField) as PanelKind[]).find(
+    (kind) => input[contentField[kind]] !== undefined
+  );
+}
+
+/**
+ * Text and HTML panels may start empty and be filled by update_panel; a
+ * chart or diagram cannot be drawn without its spec. Returns a note for the
+ * model when the panel is empty.
+ */
+function checkContent(
+  kind: PanelKind,
+  input: Partial<Panel>,
+  action: string
+): string | undefined {
+  const field = contentField[kind];
+  if (input[field] !== undefined) return undefined;
+  if (kind === 'html' || kind === 'markdown')
+    return `The panel has no ${field} yet, so it is empty. Send its content with update_panel {"id": "${input.id ?? '<id>'}", "${field}": "..."}.`;
+  throw new Error(
+    `A ${kind} panel needs a "${field}" field. ${action} Call create_panel again with every field you sent plus "${field}".`
+  );
 }
 
 function summarise(panel: Panel, viewport: Viewport, includeContent: boolean) {
@@ -358,6 +382,23 @@ export function createSurfaceTools(
       if (found.length) out[id] = found;
     }
     return out;
+  };
+  /** Adds or replaces a panel; shared by create_panel and update_panel. */
+  const create = (fields: Partial<PanelInput>) => {
+    const kind = fields.kind as PanelKind;
+    const note = checkContent(kind, fields, 'Nothing was created.');
+    const n = scene.snapshot().panels.length;
+    const panel = scene.upsertPanel({
+      x: 24 + 32 * (n % 8),
+      y: 24 + 32 * (n % 8),
+      w: '40%',
+      h: '40%',
+      ...fields,
+      ...(note ? { [contentField[kind]]: '' } : {}),
+      kind,
+    } as PanelInput);
+    const summary: Record<string, unknown> = report(panel);
+    return note ? { ...summary, note } : summary;
   };
   /** A panel summary, with its layout problems when it has any. */
   const report = (panel: Panel) => {
@@ -433,21 +474,7 @@ export function createSurfaceTools(
         required: ['kind'],
         properties: panelProperties,
       },
-      run: (input) => {
-        const fields = panelFields(input) as Partial<PanelInput>;
-        const kind = fields.kind as PanelKind;
-        checkContent(kind, fields);
-        const n = scene.snapshot().panels.length;
-        const panel = scene.upsertPanel({
-          x: 24 + 32 * (n % 8),
-          y: 24 + 32 * (n % 8),
-          w: '40%',
-          h: '40%',
-          ...fields,
-          kind,
-        } as PanelInput);
-        return report(panel);
-      },
+      run: (input) => create(panelFields(input) as Partial<PanelInput>),
     },
     {
       name: 'update_panel',
@@ -463,8 +490,23 @@ export function createSurfaceTools(
       },
       run: (input) => {
         const { id, ...fields } = panelFields(input);
+        if (!scene.get(String(id))) {
+          // Models often follow a failed create_panel with update_panel.
+          // With content to show, make the panel rather than fail again.
+          const kind = kindFrom(input);
+          if (kind && input[contentField[kind]] !== undefined)
+            return {
+              ...create({ ...fields, id, kind } as Partial<PanelInput>),
+              created: true,
+            };
+          const ids = scene.snapshot().panels.map((p) => p.id);
+          throw new Error(
+            `No panel "${id}" (panels: ${ids.length ? ids.join(', ') : 'none'}), so nothing changed. Create it with create_panel, giving id "${id}", kind and its content.`
+          );
+        }
         const panel = scene.patchPanel(String(id), fields as Partial<Panel>);
-        if (fields.kind) checkContent(panel.kind, panel);
+        if (fields.kind)
+          checkContent(panel.kind, panel, 'The panel kept its old kind.');
         return report(panel);
       },
     },

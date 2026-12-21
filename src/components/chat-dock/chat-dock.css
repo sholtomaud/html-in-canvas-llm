@@ -217,6 +217,10 @@
   color: #fca5a5;
   font-size: 13px;
 }
+:host .msg-notice {
+  color: #fcd34d;
+  font-size: 13px;
+}
 :host .dock-suggestions {
   display: flex;
   flex-wrap: wrap;

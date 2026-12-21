@@ -32,6 +32,8 @@ export type AgentEvent =
       images?: ToolImage[];
     }
   | { type: 'usage'; usage: Usage }
+  /** The loop sent the model back to fix something; shown in the chat. */
+  | { type: 'notice'; message: string }
   | { type: 'error'; message: string }
   | {
       type: 'done';
@@ -74,6 +76,12 @@ export class Agent {
   ): Promise<void> {
     this.history.push({ role: 'user', parts: [{ type: 'text', text }] });
     const maxSteps = this.#options.maxSteps ?? 24;
+    // The newest failed tool call, cleared by any call that works. A model
+    // that ends its turn on one is sent back once to fix it, so it does not
+    // tell the person that something is on the page when it is not.
+    let failure: { name: string; content: string } | undefined;
+    let sentBackForFailure = false;
+    let malformedRetries = 0;
 
     for (let step = 1; step <= maxSteps; step++) {
       onEvent({ type: 'step', step });
@@ -124,7 +132,10 @@ export class Agent {
       if (done?.usage) onEvent({ type: 'usage', usage: done.usage });
 
       const calls = parts.filter((p) => p.type === 'tool_call');
-      if (parts.length || done?.raw) {
+      const hasRaw =
+        done?.raw !== undefined &&
+        !(Array.isArray(done.raw) && done.raw.length === 0);
+      if (parts.length || hasRaw) {
         this.history.push({
           role: 'assistant',
           parts,
@@ -155,6 +166,9 @@ export class Agent {
           } else {
             result = await this.#options.tools.call(call.name, call.args);
           }
+          failure = result.isError
+            ? { name: call.name, content: result.content }
+            : undefined;
           results.push({
             type: 'tool_result',
             id: call.id,
@@ -174,6 +188,34 @@ export class Agent {
       if (signal?.aborted) {
         onEvent({ type: 'done', reason: 'aborted' });
         return;
+      }
+      if (!calls.length && !signal?.aborted) {
+        let note = '';
+        if (done?.stopReason === 'malformed_call' && malformedRetries < 2) {
+          malformedRetries++;
+          note = `Your last function call could not be read${done.detail ? ` (${done.detail})` : ''}, so it did not run. Send it again as a proper function call with valid arguments; split large HTML into several calls.`;
+        } else if (failure && !sentBackForFailure) {
+          sentBackForFailure = true;
+          note = `${failure.name} failed: ${failure.content}\nThat call changed nothing on the page. Fix it and send it again. If you cannot, tell the person plainly what failed; do not say it worked.`;
+        }
+        if (note) {
+          const last = this.history.at(-1);
+          if (last?.role === 'user')
+            last.parts.push({ type: 'text', text: note });
+          else
+            this.history.push({
+              role: 'user',
+              parts: [{ type: 'text', text: note }],
+            });
+          onEvent({
+            type: 'notice',
+            message:
+              done?.stopReason === 'malformed_call'
+                ? 'The model sent a call that could not be read; asking it to send it again.'
+                : `${failure?.name} failed; asking the model to fix it.`,
+          });
+          continue;
+        }
       }
       if (!calls.length) {
         const reason =

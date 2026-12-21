@@ -308,6 +308,10 @@ export class ChatDockComponent extends BaseComponent {
         case 'error':
           this.#append(turn, 'p', 'msg-error').textContent = event.message;
           break;
+        case 'notice':
+          textEl = null;
+          this.#append(turn, 'p', 'msg-notice').textContent = event.message;
+          break;
         case 'done': {
           const notes: Record<string, string> = {
             max_steps:

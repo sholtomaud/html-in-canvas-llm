@@ -82,7 +82,13 @@ export interface ProviderConfig {
 }
 
 export type StopReason =
-  'end' | 'tool_use' | 'max_tokens' | 'refusal' | 'other';
+  | 'end'
+  | 'tool_use'
+  | 'max_tokens'
+  | 'refusal'
+  /** The model tried to call a function but the provider could not parse it. */
+  | 'malformed_call'
+  | 'other';
 
 export interface Usage {
   inputTokens?: number;
@@ -103,7 +109,14 @@ export type StreamEvent =
       /** Set when the arguments were not valid JSON. */
       error?: string;
     }
-  | { type: 'done'; stopReason: StopReason; raw?: unknown; usage?: Usage }
+  | {
+      type: 'done';
+      stopReason: StopReason;
+      raw?: unknown;
+      usage?: Usage;
+      /** The provider's explanation, e.g. of a malformed call. */
+      detail?: string;
+    }
   | { type: 'error'; message: string };
 
 /** One server-sent event. */
