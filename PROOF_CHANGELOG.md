@@ -45,3 +45,14 @@ Append-only cryptographic proof ledger. Each entry chains its attestation digest
 - **Summary:** Re-seal before first merge: the mocked Claude test blocks service workers so WebKit routes its requests to the mock (CI showed them reaching the real API); the wrong preflight handler is removed; no assertion weakened.
 - **Previous Attestation:** `3d1cc230c4861da71137a4f3809080929e24567dd9787e28eea9f1b17cfb9c439ce3a8c6257a58aae510527cd451b57f`
 - **Attestation SHA-384:** `82a22749e405bf9a642a61bf1c59ae98cba670be810f60613a7bfaeb66d54031e866afe4068e794144a4963a0e418b7d`
+
+## 2026-12-21T07:58:53Z — `16f3c0f` (PASS)
+
+- **Commit:** `16f3c0f`
+- **Timestamp:** `2026-12-21T07:58:53Z`
+- **Hash Algorithm:** `sha384`
+- **Proof Lock Root SHA-384:** `699480ca0c124f5b7c9047873f78a0606e3cf542aa53ea61c9a841889105b58eb50b73f9bdc03443cab6f09361639fcd`
+- **Verdict:** `PASS`
+- **Summary:** playwright.config.js: the sub-path webServer passes --bypass-lock to vite build and vite preview, because Vite 8.4's command lock refuses a second preview of the same project. No test is skipped or loosened; all 40 e2e tests still run.
+- **Previous Attestation:** `82a22749e405bf9a642a61bf1c59ae98cba670be810f60613a7bfaeb66d54031e866afe4068e794144a4963a0e418b7d`
+- **Attestation SHA-384:** `eb4d0af51fec3d8a244cd812e15977a786b49d2f1b8aed55c38ef4e933adb8368e132df018f9b78980ba0ceb3036042e`
