@@ -102,8 +102,11 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      // Vite 8.4+ refuses a second build or preview of the same project
+      // while one runs (its command lock). This server runs alongside the
+      // one above on purpose, with its own outDir and port, so it opts out.
       command:
-        'npm run build -- --base /sub/path/ --outDir dist-subpath && npm run preview -- --base /sub/path/ --outDir dist-subpath --port 3001 --strictPort',
+        'npm run build -- --bypass-lock --base /sub/path/ --outDir dist-subpath && npm run preview -- --bypass-lock --base /sub/path/ --outDir dist-subpath --port 3001 --strictPort',
       url: 'http://localhost:3001/sub/path/',
       reuseExistingServer: !process.env.CI,
     },
