@@ -85,12 +85,17 @@ function buildRequest(config: ProviderConfig, request: ChatRequest) {
   };
 }
 
+// Gemini may send function calls without ids. Made-up ids must not repeat
+// between replies: results are matched to calls by id across a message.
+let madeUpIds = 0;
+
 async function* parse(
   events: AsyncIterable<SSEMessage>
 ): AsyncIterable<StreamEvent> {
   const raw: GeminiPart[] = [];
   const usage: Usage = {};
   let finish = '';
+  let finishMessage = '';
   let calls = 0;
 
   for await (const { data } of events) {
@@ -113,6 +118,8 @@ async function* parse(
     if (!candidate) continue;
     if (typeof candidate.finishReason === 'string')
       finish = candidate.finishReason;
+    if (typeof candidate.finishMessage === 'string')
+      finishMessage = candidate.finishMessage;
     const parts = ((candidate.content as { parts?: GeminiPart[] })?.parts ??
       []) as GeminiPart[];
     for (const part of parts) {
@@ -124,9 +131,9 @@ async function* parse(
         | { id?: string; name: string; args?: Record<string, unknown> }
         | undefined;
       if (call) {
-        const id = call.id ?? `call_${++calls}`;
+        const id = call.id ?? `call_${Date.now().toString(36)}_${++madeUpIds}`;
         if (!call.id) part.functionCall = { ...call, id };
-        else calls++;
+        calls++;
         yield { type: 'tool_call_start', id, name: call.name };
         yield { type: 'tool_call', id, name: call.name, args: call.args ?? {} };
       }
@@ -136,13 +143,16 @@ async function* parse(
     type: 'done',
     stopReason: calls
       ? 'tool_use'
-      : finish === 'MAX_TOKENS'
-        ? 'max_tokens'
-        : ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST'].includes(finish)
-          ? 'refusal'
-          : 'end',
+      : ['MALFORMED_FUNCTION_CALL', 'UNEXPECTED_TOOL_CALL'].includes(finish)
+        ? 'malformed_call'
+        : finish === 'MAX_TOKENS'
+          ? 'max_tokens'
+          : ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST'].includes(finish)
+            ? 'refusal'
+            : 'end',
     usage,
     raw,
+    ...(finishMessage ? { detail: finishMessage } : {}),
   };
 }
 
